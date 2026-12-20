@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netsentry"
+version = "0.1.0"
+description = "Network threat detection, telemetry monitoring and incident response platform."
+readme = "README.md"
+requires-python = ">=3.15"
+license = "MIT"
+authors = [
+    { name = "Frankline Onguti" }
+]
+dependencies = [
+    "fastapi>=0.162.3",
+    "pydantic>=2.14.3",
+    "pydantic-settings>=2.12.0",
+    "sqlalchemy>=2.0.52",
+    "alembic>=1.17.0",
+    "psycopg[binary]>=3.2.0",
+    "redis>=6.0.0",
+    "uvicorn[standard]>=0.40.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "ruff>=0.17",
+    "mypy>=2.0",
+    "httpx>=0.28"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.15"
+strict = true
+mypy_path = "src"
+files = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["netsentry"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
