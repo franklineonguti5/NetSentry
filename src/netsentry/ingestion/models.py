@@ -78,5 +78,12 @@ class IngestionStats:
         self.bytes_read += bytes_read
         self.issues.append(issue)
 
+    def record_validation_failure(self, issue: IngestionIssue) -> None:
+        if self.records_read <= 0:
+            raise ValueError("no successfully read record to reject")
+        self.records_read -= 1
+        self.records_rejected += 1
+        self.issues.append(issue)
+
     def record_operational_issue(self, issue: IngestionIssue) -> None:
         self.issues.append(issue)

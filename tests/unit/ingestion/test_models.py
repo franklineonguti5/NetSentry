@@ -64,3 +64,21 @@ def test_ingestion_stats_calculates_rejection_rate():
     assert stats.records_read == 2
     assert stats.records_rejected == 1
     assert stats.rejection_rate == pytest.approx(1 / 3)
+
+def test_validation_failure_reclassifies_successful_record():
+    stats = IngestionStats()
+    stats.record_success(100)
+    issue = IngestionIssue(
+        source=TelemetrySource.SURICATA,
+        line_number=1,
+        code=IssueCode.INVALID_RECORD,
+        message="Invalid Suricata event",
+    )
+
+    stats.record_validation_failure(issue)
+
+    assert stats.records_seen == 1
+    assert stats.records_read == 0
+    assert stats.records_rejected == 1
+    assert stats.bytes_read == 100
+    assert stats.issues == [issue]
