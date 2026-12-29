@@ -53,7 +53,7 @@ class IncidentManager:
         if duplicate is not None:
             return duplicate
 
-        fingerprint = self._fingerprint(group)
+        fingerprint = self.fingerprint_for(group)
         existing = self._find_matching_incident(fingerprint, group)
 
         if existing is not None:
@@ -87,7 +87,7 @@ class IncidentManager:
         return tuple(incidents)
 
     @staticmethod
-    def _fingerprint(group: CorrelationGroup) -> str:
+    def fingerprint_for(group: CorrelationGroup) -> str:
         destinations = sorted({
             finding.event.destination_ip or "unknown"
             for finding in group.findings
@@ -231,3 +231,15 @@ class IncidentManager:
             resolved_at=incident.resolved_at,
             closed_at=incident.closed_at,
         )
+
+    def load_incidents(self, incidents: tuple[Incident, ...]) -> None:
+        for incident in incidents:
+            if not isinstance(incident, Incident):
+                raise ValueError("invalid incident")
+
+            existing = self._incidents.get(incident.incident_id)
+
+            if existing is not None and existing != incident:
+                raise ValueError("conflicting incidnt already loaded")
+
+            self._incidents[incident.incident_id] = incident
