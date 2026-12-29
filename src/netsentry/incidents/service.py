@@ -45,8 +45,6 @@ class IncidentService:
             if duplicate is not None:
                 return duplicate
 
-            fingerprint = IncidentManager.fingerprint_for(group)
-
             candidates = repository.list_by_fingerprint(fingerprint)
 
             manager = IncidentManager(
